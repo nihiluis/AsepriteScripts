@@ -162,7 +162,7 @@ for _, slice in ipairs(Sprite.slices) do
             listSlices=true,
         }
     else
-        sprite:saveCopyAs(filename)
+        Sprite:saveCopyAs(filename)
     end
 end
 
