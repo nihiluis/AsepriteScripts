@@ -135,34 +135,36 @@ for _, slice in ipairs(Sprite.slices) do
 
     local filename = output_path .. slice_filename
     if dlg.data.spritesheet then
-        app.command.ExportSpriteSheet{
-            ui=false,
-            askOverwrite=false,
-            type=SpriteSheetType.HORIZONTAL,
-            columns=0,
-            rows=0,
-            width=0,
-            height=0,
-            bestFit=false,
-            textureFilename=filename,
-            dataFilename="",
-            dataFormat=SpriteSheetDataFormat.JSON_HASH,
-            borderPadding=0,
-            shapePadding=0,
-            innerPadding=0,
-            trim=dlg.data.trim,
-            mergeDuplicates=dlg.data.mergeDuplicates,
-            extrude=false,
-            openGenerated=false,
-            layer="",
-            tag="",
-            splitLayers=false,
-            listLayers=layer,
-            listTags=true,
-            listSlices=true,
-        }
+        ExportIfChanged(filename, function(path)
+            app.command.ExportSpriteSheet{
+                ui=false,
+                askOverwrite=false,
+                type=SpriteSheetType.HORIZONTAL,
+                columns=0,
+                rows=0,
+                width=0,
+                height=0,
+                bestFit=false,
+                textureFilename=path,
+                dataFilename="",
+                dataFormat=SpriteSheetDataFormat.JSON_HASH,
+                borderPadding=0,
+                shapePadding=0,
+                innerPadding=0,
+                trim=dlg.data.trim,
+                mergeDuplicates=dlg.data.mergeDuplicates,
+                extrude=false,
+                openGenerated=false,
+                layer="",
+                tag="",
+                splitLayers=false,
+                listLayers=layer,
+                listTags=true,
+                listSlices=true,
+            }
+        end)
     else
-        Sprite:saveCopyAs(filename)
+        ExportIfChanged(filename, function(path) Sprite:saveCopyAs(path) end)
     end
 end
 

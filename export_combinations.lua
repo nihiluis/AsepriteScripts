@@ -27,34 +27,36 @@ local function exportCombinations(sprite, g, output_path, data)
         local combination_text = table.concat(currently_visible_layers, "-")
         local filename = output_path:gsub("{combination}", combination_text)
         if data.spritesheet then
-            app.command.ExportSpriteSheet{
-                ui=false,
-                askOverwrite=false,
-                type=SpriteSheetType.HORIZONTAL,
-                columns=0,
-                rows=0,
-                width=0,
-                height=0,
-                bestFit=false,
-                textureFilename=filename,
-                dataFilename="",
-                dataFormat=SpriteSheetDataFormat.JSON_HASH,
-                borderPadding=0,
-                shapePadding=0,
-                innerPadding=0,
-                trim=data.trim,
-                mergeDuplicates=data.mergeDuplicates,
-                extrude=false,
-                openGenerated=false,
-                layer="",
-                tag="",
-                splitLayers=false,
-                listLayers=layer,
-                listTags=true,
-                listSlices=true,
-            }
+            ExportIfChanged(filename, function(path)
+                app.command.ExportSpriteSheet{
+                    ui=false,
+                    askOverwrite=false,
+                    type=SpriteSheetType.HORIZONTAL,
+                    columns=0,
+                    rows=0,
+                    width=0,
+                    height=0,
+                    bestFit=false,
+                    textureFilename=path,
+                    dataFilename="",
+                    dataFormat=SpriteSheetDataFormat.JSON_HASH,
+                    borderPadding=0,
+                    shapePadding=0,
+                    innerPadding=0,
+                    trim=data.trim,
+                    mergeDuplicates=data.mergeDuplicates,
+                    extrude=false,
+                    openGenerated=false,
+                    layer="",
+                    tag="",
+                    splitLayers=false,
+                    listLayers=layer,
+                    listTags=true,
+                    listSlices=true,
+                }
+            end)
         else
-            sprite:saveCopyAs(filename)
+            ExportIfChanged(filename, function(path) sprite:saveCopyAs(path) end)
         end
 
         combination = combination + 1

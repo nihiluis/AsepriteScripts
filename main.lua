@@ -84,6 +84,44 @@ function MsgDialog(title, msg)
    return dlg
 end
 
+-- Export
+
+-- Whether two images look the same. The color under fully transparent pixels is ignored.
+local function samePixels(a, b)
+   if a.width ~= b.width or a.height ~= b.height then return false end
+   if a.colorMode ~= ColorMode.RGB or b.colorMode ~= ColorMode.RGB then return false end
+   for y = 0, a.height - 1 do
+      for x = 0, a.width - 1 do
+         local p, q = a:getPixel(x, y), b:getPixel(x, y)
+         if p ~= q and (app.pixelColor.rgbaA(p) > 0 or app.pixelColor.rgbaA(q) > 0) then
+            return false
+         end
+      end
+   end
+   return true
+end
+
+-- Calls export(filename), but leaves an existing .png alone if its pixels would not change.
+-- Other programs encode the same pixels differently, so rewriting it would show up as a change in git.
+function ExportIfChanged(filename, export)
+   if app.fs.fileExtension(filename):lower() ~= "png" or not app.fs.isFile(filename) then
+      export(filename)
+      return
+   end
+
+   local temp = app.fs.joinPath(app.fs.tempPath, "aseprite_scripts_export.png")
+   os.remove(temp)
+   export(temp)
+   -- Without a temp file (e.g. a frame sequence was written instead) there is nothing to compare.
+   if app.fs.isFile(temp) then
+      local same = samePixels(Image{ fromFile = temp }, Image{ fromFile = filename })
+      os.remove(temp)
+      if same then return end
+   end
+
+   export(filename)
+end
+
 -- Other
 
 function CopyTable(original)
